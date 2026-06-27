@@ -1,0 +1,27 @@
+# Always-on Gmail agent as a systemd service (non-Docker option for a VM).
+#
+# Install:
+#   sudo cp deploy/systemd/gmail-agent.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now gmail-agent
+#   journalctl -u gmail-agent -f
+#
+# Assumes the repo is at /opt/gmail-agent with a venv at /opt/gmail-agent/.venv
+# and an /opt/gmail-agent/.env file. Adjust paths/User as needed.
+
+[Unit]
+Description=Autonomous Gmail agent (continuous)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=gmail-agent
+WorkingDirectory=/opt/gmail-agent
+EnvironmentFile=/opt/gmail-agent/.env
+ExecStart=/opt/gmail-agent/.venv/bin/gmail-agent run
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

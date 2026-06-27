@@ -1,0 +1,33 @@
+#cloud-init
+# Provisions an always-on Ubuntu VM that runs the Gmail agent continuously via Docker.
+# Use this as the "user data" when creating a VM on any provider (EC2, GCE, DigitalOcean,
+# Hetzner, etc.). Replace REPO_URL and provide a .env via the write_files block below.
+
+package_update: true
+packages:
+  - docker.io
+  - docker-compose-v2
+  - git
+
+write_files:
+  - path: /opt/gmail-agent/.env
+    permissions: "0600"
+    content: |
+      GMAIL_AGENT_MODE=real
+      GMAIL_AGENT_POLL_INTERVAL=60
+      GMAIL_CREDENTIALS_FILE=/secrets/credentials.json
+      GMAIL_TOKEN_FILE=/secrets/token.json
+      # Local model so the agent reasons with no external API (see compose local-llm profile):
+      GMAIL_AGENT_LLM_PROVIDER=ollama
+      LLM_BASE_URL=http://ollama:11434/v1
+      # Optional notifications:
+      # SLACK_WEBHOOK_URL=
+
+runcmd:
+  - systemctl enable --now docker
+  - git clone REPO_URL /opt/gmail-agent/app
+  - cp /opt/gmail-agent/.env /opt/gmail-agent/app/.env
+  - mkdir -p /opt/gmail-agent/app/secrets
+  # Place credentials.json and token.json in /opt/gmail-agent/app/secrets (e.g. via scp).
+  - cd /opt/gmail-agent/app && docker compose --profile local-llm up -d --build
+  - cd /opt/gmail-agent/app && docker compose exec -T ollama ollama pull llama3.1 || true

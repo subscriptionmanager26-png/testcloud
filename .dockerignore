@@ -1,0 +1,17 @@
+.git
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+*.egg-info
+.env
+credentials.json
+token.json
+state.json
+digest.md
+secrets
+/opt
+deploy
+.github

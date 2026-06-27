@@ -1,0 +1,35 @@
+# Always-on continuous Gmail agent.
+#   docker compose up -d --build           # start (restarts automatically, survives reboots)
+#   docker compose logs -f gmail-agent      # watch it work
+#   docker compose --profile local-llm up -d  # also run a local model (no external API)
+services:
+  gmail-agent:
+    build: .
+    restart: always
+    env_file:
+      - .env
+    environment:
+      GMAIL_AGENT_STATE_FILE: /data/state.json
+      GMAIL_AGENT_DIGEST_FILE: /data/digest.md
+    volumes:
+      - agent-data:/data
+      # Mount your Gmail OAuth files for real mode (created via `gmail-agent auth`):
+      - ./secrets:/secrets:ro
+    # The loop runs continuously; poll cadence is GMAIL_AGENT_POLL_INTERVAL (default 60s).
+    command: ["run"]
+
+  # Optional: a local model so the agent reasons with no external API / no cost.
+  # Enable with: docker compose --profile local-llm up -d
+  # Then once: docker compose exec ollama ollama pull llama3.1
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["local-llm"]
+    restart: always
+    volumes:
+      - ollama:/root/.ollama
+    ports:
+      - "11434:11434"
+
+volumes:
+  agent-data:
+  ollama:
