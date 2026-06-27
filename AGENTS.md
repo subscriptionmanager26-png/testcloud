@@ -24,7 +24,11 @@ Key seams (all swappable via `factory.py` based on `config.Settings`):
 - Secrets are read from the environment / `.env` (see `.env.example`); none are committed.
   `GMAIL_AGENT_MODE=real` requires a `credentials.json` (Google OAuth *Desktop app* client)
   and a one-time `gmail-agent auth` browser flow, which cannot complete headlessly in CI.
-  `OPENAI_API_KEY` enables LLM reasoning; without it the agent falls back to rules — so the
-  absence of an LLM key is never a failure, just a different reasoner.
+- Reasoning is provider-agnostic via `GMAIL_AGENT_LLM_PROVIDER` (`auto`/`openai`/`ollama`/
+  `none`); see `config.py` `_PROVIDER_DEFAULTS`. `ollama` points at a local model
+  (`http://localhost:11434/v1`) and needs **no API key**. Any failure (no key, network,
+  bad JSON) degrades to the rule-based reasoner, so a missing/declined LLM is never a
+  hard failure. To test the LLM path without a real provider, point `LLM_BASE_URL` at a
+  local OpenAI-compatible stub (see `tests/test_llm.py`).
 - Heavy Google imports in `gmail/real.py` are intentionally lazy so the package, mock mode,
   and tests work without invoking the OAuth stack.

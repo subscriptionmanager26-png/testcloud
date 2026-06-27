@@ -37,7 +37,7 @@ that are appropriate. Always include at least one "label" action."""
 
 
 class LLMReasoner:
-    def __init__(self, api_key: str, base_url: str, model: str) -> None:
+    def __init__(self, api_key: str | None, base_url: str, model: str) -> None:
         self._api_key = api_key
         self._base_url = base_url.rstrip("/")
         self._model = model
@@ -55,9 +55,11 @@ class LLMReasoner:
             f"From: {email.sender}\nSubject: {email.subject}\n\n"
             f"{email.body or email.snippet}"
         )
+        # Local models (e.g. Ollama) accept requests with no Authorization header.
+        headers = {"Authorization": f"Bearer {self._api_key}"} if self._api_key else {}
         resp = httpx.post(
             f"{self._base_url}/chat/completions",
-            headers={"Authorization": f"Bearer {self._api_key}"},
+            headers=headers,
             json={
                 "model": self._model,
                 "temperature": 0,

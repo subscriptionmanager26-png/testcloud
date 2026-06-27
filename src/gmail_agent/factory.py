@@ -26,15 +26,12 @@ def build_gmail_client(settings: Settings) -> GmailClient:
 
 
 def build_reasoner(settings: Settings) -> Reasoner:
-    if settings.use_llm:
+    llm = settings.llm_config()
+    if llm is not None:
         from .reasoning.llm import LLMReasoner
 
-        logger.info("using LLM reasoner (model=%s)", settings.openai_model)
-        return LLMReasoner(
-            api_key=settings.openai_api_key,
-            base_url=settings.openai_base_url,
-            model=settings.openai_model,
-        )
+        logger.info("using LLM reasoner (model=%s at %s)", llm.model, llm.base_url)
+        return LLMReasoner(api_key=llm.api_key, base_url=llm.base_url, model=llm.model)
     logger.info("using rule-based reasoner")
     return RuleBasedReasoner()
 

@@ -75,11 +75,25 @@ gmail-agent run
 
 ### Enabling LLM reasoning
 
-Set `OPENAI_API_KEY` (and optionally `OPENAI_BASE_URL` / `GMAIL_AGENT_MODEL`). The agent
-then asks the model how to handle each email and falls back to the rule-based reasoner on
-any error.
+The running agent reasons about each email with whatever model you point it at via
+`GMAIL_AGENT_LLM_PROVIDER`. It always falls back to the rule-based reasoner on any error.
 
-See `.env.example` for all configuration options.
+**Local model (no API key, no cost, fully private) — recommended:**
+
+```bash
+# install Ollama (https://ollama.com), then:
+ollama pull llama3.1
+GMAIL_AGENT_LLM_PROVIDER=ollama gmail-agent run --once
+```
+
+**Hosted model (any OpenAI-compatible API):**
+
+```bash
+GMAIL_AGENT_LLM_PROVIDER=openai LLM_API_KEY=sk-... gmail-agent run --once
+```
+
+`auto` (the default) uses a hosted model when `LLM_API_KEY`/`OPENAI_API_KEY` is set and
+otherwise uses rules. See `.env.example` for all configuration options.
 
 ## Development
 
