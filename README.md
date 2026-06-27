@@ -50,11 +50,25 @@ Preview decisions without changing anything:
 gmail-agent run --once --mock --dry-run
 ```
 
-Run continuously, polling every `GMAIL_AGENT_POLL_INTERVAL` seconds:
+Run continuously, polling every `GMAIL_AGENT_POLL_INTERVAL` seconds (default 60). The loop
+is **idempotent** — handled emails are recorded in `GMAIL_AGENT_STATE_FILE` so the agent
+never re-acts on the same message across cycles or restarts:
 
 ```bash
 gmail-agent run
 ```
+
+## Running it always-on in the cloud
+
+To keep the agent running continuously on a server, use the bundled deployment options:
+
+```bash
+docker compose up -d --build      # always-on container (auto-restarts, survives reboots)
+docker compose logs -f gmail-agent
+```
+
+Other options (systemd service, cloud-init for a fresh VM, scheduled GitHub Actions) and
+the full real-Gmail credential flow are documented in [`deploy/README.md`](deploy/README.md).
 
 ### Connecting a real Gmail account
 

@@ -32,3 +32,19 @@ Key seams (all swappable via `factory.py` based on `config.Settings`):
   local OpenAI-compatible stub (see `tests/test_llm.py`).
 - Heavy Google imports in `gmail/real.py` are intentionally lazy so the package, mock mode,
   and tests work without invoking the OAuth stack.
+- **Continuous operation is idempotent.** `gmail-agent run` (no `--once`) loops every
+  `GMAIL_AGENT_POLL_INTERVAL`s. A `StateStore` (`state.py`, persisted to
+  `GMAIL_AGENT_STATE_FILE`) records handled message IDs so the agent never re-acts on the
+  same email across cycles or restarts. `--dry-run` deliberately does NOT persist state.
+- Sample fixtures ship as **package data** (`src/gmail_agent/fixtures/`, declared in
+  `pyproject.toml` `[tool.setuptools.package-data]`). Do not move them back to a top-level
+  `fixtures/` dir — that breaks `MockGmailClient` in installed (non-editable) environments
+  such as the Docker image. Override the fixture inbox with `GMAIL_AGENT_FIXTURE_FILE`.
+- Deployment for always-on use lives in `Dockerfile`, `docker-compose.yml`, and `deploy/`
+  (systemd unit, cloud-init, scheduled GitHub Actions); see `deploy/README.md`. For headless
+  hosts, inject Gmail creds via `GMAIL_CREDENTIALS_JSON` / `GMAIL_TOKEN_JSON` env vars (raw
+  or base64 JSON); the one-time `gmail-agent auth` browser flow must be done elsewhere first.
+- To exercise the container path in this VM, Docker must be installed and `dockerd` started
+  manually (it is not part of the dependency update script). Docker 29 here requires
+  `/etc/docker/daemon.json` with `storage-driver: fuse-overlayfs` and
+  `features.containerd-snapshotter: false`, plus `iptables-legacy`.

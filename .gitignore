@@ -17,3 +17,6 @@ venv/
 credentials.json
 token.json
 digest.md
+state.json
+state.json.tmp
+secrets/
