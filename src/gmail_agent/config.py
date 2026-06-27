@@ -53,6 +53,12 @@ class Settings:
     slack_webhook_url: str | None = os.getenv("SLACK_WEBHOOK_URL") or None
     digest_file: str = os.getenv("GMAIL_AGENT_DIGEST_FILE", "digest.md")
 
+    # Idempotency: where processed-email history is persisted across runs.
+    state_file: str = os.getenv("GMAIL_AGENT_STATE_FILE", "state.json")
+
+    # Mock mode: optional override for the fixture inbox (defaults to packaged samples).
+    fixture_file: str | None = os.getenv("GMAIL_AGENT_FIXTURE_FILE") or None
+
     # Behaviour
     max_results: int = int(os.getenv("GMAIL_AGENT_MAX_RESULTS", "10"))
     poll_interval: int = int(os.getenv("GMAIL_AGENT_POLL_INTERVAL", "60"))

@@ -8,20 +8,27 @@ from __future__ import annotations
 
 import json
 import logging
+import os
+from importlib import resources
 from pathlib import Path
 
 from ..models import Email
 
 logger = logging.getLogger(__name__)
 
-_DEFAULT_FIXTURE = Path(__file__).resolve().parents[3] / "fixtures" / "sample_emails.json"
+
+def _load_fixture(fixture_path: str | Path | None) -> list[dict]:
+    # Explicit arg wins, then the env override, then the packaged default fixture.
+    fixture_path = fixture_path or os.getenv("GMAIL_AGENT_FIXTURE_FILE")
+    if fixture_path:
+        return json.loads(Path(fixture_path).read_text(encoding="utf-8"))
+    ref = resources.files("gmail_agent.fixtures").joinpath("sample_emails.json")
+    return json.loads(ref.read_text(encoding="utf-8"))
 
 
 class MockGmailClient:
     def __init__(self, fixture_path: str | Path | None = None) -> None:
-        path = Path(fixture_path) if fixture_path else _DEFAULT_FIXTURE
-        with open(path, encoding="utf-8") as fh:
-            raw = json.load(fh)
+        raw = _load_fixture(fixture_path)
         self._emails: dict[str, Email] = {}
         for item in raw:
             email = Email(

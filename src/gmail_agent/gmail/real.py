@@ -8,7 +8,9 @@ The heavy Google imports are done lazily so that the rest of the package
 from __future__ import annotations
 
 import base64
+import binascii
 import logging
+import os
 from email.mime.text import MIMEText
 from pathlib import Path
 
@@ -19,7 +21,30 @@ logger = logging.getLogger(__name__)
 SCOPES = ["https://www.googleapis.com/auth/gmail.modify"]
 
 
+def _materialize(env_var: str, dest: str) -> None:
+    """Write a credentials/token file from an env var for headless cloud deploys.
+
+    The value may be raw JSON or base64-encoded JSON. Existing files are not overwritten.
+    """
+    value = os.getenv(env_var)
+    if not value or Path(dest).exists():
+        return
+    text = value
+    try:
+        decoded = base64.b64decode(value, validate=True).decode("utf-8")
+        if decoded.lstrip().startswith("{"):
+            text = decoded
+    except (binascii.Error, UnicodeDecodeError, ValueError):
+        pass
+    Path(dest).write_text(text, encoding="utf-8")
+    logger.info("materialized %s from %s", dest, env_var)
+
+
 def _build_service(credentials_file: str, token_file: str):
+    # Allow secret-based deployment: inject credentials/token via env vars.
+    _materialize("GMAIL_CREDENTIALS_JSON", credentials_file)
+    _materialize("GMAIL_TOKEN_JSON", token_file)
+
     from google.auth.transport.requests import Request
     from google.oauth2.credentials import Credentials
     from google_auth_oauthlib.flow import InstalledAppFlow

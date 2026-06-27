@@ -11,6 +11,7 @@ from .gmail.mock import MockGmailClient
 from .notifier import Notifier
 from .reasoning.base import Reasoner
 from .reasoning.rules import RuleBasedReasoner
+from .state import StateStore
 
 logger = logging.getLogger(__name__)
 
@@ -22,7 +23,7 @@ def build_gmail_client(settings: Settings) -> GmailClient:
         logger.info("using real Gmail client")
         return RealGmailClient(settings.credentials_file, settings.token_file)
     logger.info("using mock Gmail client (offline fixtures)")
-    return MockGmailClient()
+    return MockGmailClient(settings.fixture_file)
 
 
 def build_reasoner(settings: Settings) -> Reasoner:
@@ -49,4 +50,5 @@ def build_agent(settings: Settings, dry_run: bool = False) -> Agent:
         reasoner=build_reasoner(settings),
         notifier=build_notifier(settings),
         dry_run=dry_run,
+        state=StateStore(settings.state_file),
     )

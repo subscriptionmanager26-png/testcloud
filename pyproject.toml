@@ -30,6 +30,9 @@ gmail-agent = "gmail_agent.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+"gmail_agent.fixtures" = ["*.json"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py310"
